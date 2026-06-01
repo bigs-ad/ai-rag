@@ -187,7 +187,7 @@ function App() {
             {isUploading ? <Loader2 className="spin" size={20} /> : <UploadCloud size={20} />}
             <span>{isUploading ? '索引中' : '上传文档'}</span>
           </button>
-          <p>支持 PDF、TXT、Markdown</p>
+          <p>支持 PDF、TXT、Markdown、Word，单文件 100MB 内</p>
         </section>
 
         <div className="metric-grid">

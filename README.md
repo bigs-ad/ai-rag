@@ -108,7 +108,7 @@ POST /api/chat
 
 ## 说明
 
-- 支持 PDF、TXT、Markdown。
+- 支持 PDF、TXT、Markdown、Word，单文件上限 100MB。
 - DeepSeek 负责最终答案生成。
 - Demo 使用本地 hashing embedding 做向量化检索，便于不用额外 embedding 服务直接跑通。
 - 后续如果要接真实向量库，可以把 `HashingEmbeddingService` 和 `RetrievalService` 替换为 embedding API + pgvector。
