@@ -1,0 +1,58 @@
+package com.example.ragdemo.service;
+
+import org.apache.tika.exception.TikaException;
+import org.apache.tika.metadata.Metadata;
+import org.apache.tika.metadata.TikaCoreProperties;
+import org.apache.tika.parser.AutoDetectParser;
+import org.apache.tika.sax.BodyContentHandler;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import org.xml.sax.SAXException;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Locale;
+
+@Service
+public class DocumentTextExtractor {
+    private final AutoDetectParser parser = new AutoDetectParser();
+
+    public String extract(MultipartFile file) throws IOException {
+        String filename = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
+        String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
+
+        if (filename.endsWith(".pdf")
+                || filename.endsWith(".txt")
+                || filename.endsWith(".text")
+                || filename.endsWith(".md")
+                || filename.endsWith(".markdown")
+                || filename.endsWith(".docx")
+                || filename.endsWith(".doc")
+                || contentType.startsWith("text/")
+                || contentType.contains("markdown")
+                || contentType.contains("pdf")
+                || contentType.contains("word")) {
+            return parseWithTika(file);
+        }
+
+        throw new IllegalArgumentException("暂不支持该文件格式，请上传 PDF、TXT、Markdown、Word 文档");
+    }
+
+    private String parseWithTika(MultipartFile file) throws IOException {
+        Metadata metadata = new Metadata();
+        if (file.getOriginalFilename() != null) {
+            metadata.set(TikaCoreProperties.RESOURCE_NAME_KEY, file.getOriginalFilename());
+        }
+        if (file.getContentType() != null) {
+            metadata.set(Metadata.CONTENT_TYPE, file.getContentType());
+        }
+
+        BodyContentHandler handler = new BodyContentHandler(-1);
+        try (InputStream inputStream = file.getInputStream()) {
+            parser.parse(inputStream, handler, metadata);
+            return handler.toString();
+        } catch (TikaException | SAXException exception) {
+            throw new IllegalArgumentException("文件解析失败，请确认文档没有加密或损坏", exception);
+        }
+    }
+}

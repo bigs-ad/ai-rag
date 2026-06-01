@@ -1,0 +1,14 @@
+.env
+.DS_Store
+Thumbs.db
+.idea/
+
+backend/target/
+backend/data/
+backend/*.log
+
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env.local
+frontend/*.log
