@@ -93,7 +93,7 @@ button:disabled {
   gap: 10px;
 }
 
-.upload-zone input {
+.upload-zone > input[type="file"] {
   display: none;
 }
 
@@ -114,6 +114,47 @@ button:disabled {
 .upload-button:hover:not(:disabled),
 .composer button:hover:not(:disabled) {
   background: #e6ba67;
+}
+
+.url-import {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 8px;
+}
+
+.url-import input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(245, 241, 232, 0.18);
+  border-radius: 8px;
+  background: rgba(245, 241, 232, 0.08);
+  color: #f5f1e8;
+  outline: none;
+}
+
+.url-import input::placeholder {
+  color: rgba(245, 241, 232, 0.42);
+}
+
+.url-import input:focus {
+  border-color: rgba(216, 168, 78, 0.72);
+  box-shadow: 0 0 0 4px rgba(216, 168, 78, 0.14);
+}
+
+.url-import button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: #f5f1e8;
+  color: #203235;
+}
+
+.url-import button:hover:not(:disabled) {
+  background: #ffffff;
 }
 
 .metric-grid {
@@ -369,16 +410,18 @@ button:disabled {
 }
 
 .composer {
+  align-self: end;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 112px;
+  align-items: center;
   gap: 12px;
-  padding-top: 18px;
+  padding-top: 14px;
   border-top: 1px solid rgba(29, 37, 40, 0.12);
 }
 
 .composer input {
   min-width: 0;
-  min-height: 48px;
+  height: 52px;
   padding: 0 16px;
   border: 1px solid rgba(29, 37, 40, 0.14);
   border-radius: 8px;
@@ -392,8 +435,13 @@ button:disabled {
   box-shadow: 0 0 0 4px rgba(216, 168, 78, 0.2);
 }
 
+.composer button {
+  height: 52px;
+}
+
 .composer button:disabled,
-.upload-button:disabled {
+.upload-button:disabled,
+.url-import button:disabled {
   opacity: 0.6;
 }
 
@@ -430,7 +478,9 @@ button:disabled {
   .chat-header h2 {
     font-size: 26px;
   }
+}
 
+@media (max-width: 480px) {
   .composer {
     grid-template-columns: 1fr;
   }

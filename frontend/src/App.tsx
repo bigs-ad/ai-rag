@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bot,
   FileText,
+  Link,
   Loader2,
   MessageSquareText,
   Plus,
@@ -45,7 +46,9 @@ function App() {
   const [documents, setDocuments] = useState<RagDocument[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState('');
+  const [sourceUrl, setSourceUrl] = useState('');
   const [isUploading, setUploading] = useState(false);
+  const [isImportingUrl, setImportingUrl] = useState(false);
   const [isAnswering, setAnswering] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -92,6 +95,33 @@ function App() {
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
+    }
+  }
+
+  async function importUrl(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = sourceUrl.trim();
+    if (!trimmed || isImportingUrl) {
+      return;
+    }
+
+    setError('');
+    setImportingUrl(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/documents/import-url`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: trimmed })
+      });
+      if (!response.ok) {
+        throw new Error(await readError(response));
+      }
+      setSourceUrl('');
+      await loadDocuments();
+    } catch (caught) {
+      setError(toMessage(caught));
+    } finally {
+      setImportingUrl(false);
     }
   }
 
@@ -187,7 +217,24 @@ function App() {
             {isUploading ? <Loader2 className="spin" size={20} /> : <UploadCloud size={20} />}
             <span>{isUploading ? '索引中' : '上传文档'}</span>
           </button>
-          <p>支持 PDF、TXT、Markdown、Word，单文件 100MB 内</p>
+          <form className="url-import" onSubmit={importUrl}>
+            <input
+              type="url"
+              value={sourceUrl}
+              onChange={(event) => setSourceUrl(event.target.value)}
+              placeholder="粘贴公开文档或网页链接"
+              disabled={isImportingUrl}
+            />
+            <button
+              type="submit"
+              aria-label="导入线上文档"
+              title="导入线上文档"
+              disabled={!sourceUrl.trim() || isImportingUrl}
+            >
+              {isImportingUrl ? <Loader2 className="spin" size={18} /> : <Link size={18} />}
+            </button>
+          </form>
+          <p>支持 PDF、TXT、Markdown、Word、公开网页，单个资源 100MB 内</p>
         </section>
 
         <div className="metric-grid">

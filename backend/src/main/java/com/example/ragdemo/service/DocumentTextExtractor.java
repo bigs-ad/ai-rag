@@ -18,37 +18,52 @@ public class DocumentTextExtractor {
     private final AutoDetectParser parser = new AutoDetectParser();
 
     public String extract(MultipartFile file) throws IOException {
-        String filename = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
-        String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
+        String filename = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
+        String contentType = file.getContentType() == null ? "" : file.getContentType();
+        try (InputStream inputStream = file.getInputStream()) {
+            return extract(inputStream, filename, contentType);
+        }
+    }
 
-        if (filename.endsWith(".pdf")
+    public String extract(InputStream inputStream, String filename, String contentType) throws IOException {
+        String normalizedFilename = filename == null ? "" : filename.toLowerCase(Locale.ROOT);
+        String normalizedContentType = contentType == null ? "" : contentType.toLowerCase(Locale.ROOT);
+
+        if (isSupported(normalizedFilename, normalizedContentType)) {
+            return parseWithTika(inputStream, filename, contentType);
+        }
+
+        throw new IllegalArgumentException("暂不支持该文件格式，请上传 PDF、TXT、Markdown、Word 文档或导入公开网页");
+    }
+
+    private boolean isSupported(String filename, String contentType) {
+        return filename.endsWith(".pdf")
                 || filename.endsWith(".txt")
                 || filename.endsWith(".text")
                 || filename.endsWith(".md")
                 || filename.endsWith(".markdown")
                 || filename.endsWith(".docx")
                 || filename.endsWith(".doc")
+                || filename.endsWith(".html")
+                || filename.endsWith(".htm")
                 || contentType.startsWith("text/")
                 || contentType.contains("markdown")
                 || contentType.contains("pdf")
-                || contentType.contains("word")) {
-            return parseWithTika(file);
-        }
-
-        throw new IllegalArgumentException("暂不支持该文件格式，请上传 PDF、TXT、Markdown、Word 文档");
+                || contentType.contains("word")
+                || contentType.contains("html");
     }
 
-    private String parseWithTika(MultipartFile file) throws IOException {
+    private String parseWithTika(InputStream inputStream, String filename, String contentType) throws IOException {
         Metadata metadata = new Metadata();
-        if (file.getOriginalFilename() != null) {
-            metadata.set(TikaCoreProperties.RESOURCE_NAME_KEY, file.getOriginalFilename());
+        if (filename != null && !filename.isBlank()) {
+            metadata.set(TikaCoreProperties.RESOURCE_NAME_KEY, filename);
         }
-        if (file.getContentType() != null) {
-            metadata.set(Metadata.CONTENT_TYPE, file.getContentType());
+        if (contentType != null && !contentType.isBlank()) {
+            metadata.set(Metadata.CONTENT_TYPE, contentType);
         }
 
         BodyContentHandler handler = new BodyContentHandler(-1);
-        try (InputStream inputStream = file.getInputStream()) {
+        try {
             parser.parse(inputStream, handler, metadata);
             return handler.toString();
         } catch (TikaException | SAXException exception) {
